@@ -1,0 +1,545 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@source "./";
+
+/*
+ * Hawkfolio design tokens. Derived from the brand kit (navy + gold, see
+ * DESIGN.md). Deviations from the kit's raw hexes are deliberate and noted
+ * inline — mostly because the kit's gain/loss pair was specified for light
+ * surfaces and this app is dark-only.
+ */
+@theme {
+  /* ---- Surfaces: the brand navy, extended into a 4-step ramp ----
+     The kit names two (navy = structure/background, navy-light = cards). A UI
+     needs a step below for the page ground and one above for hover, so
+     `navy-deep` and `navy-lift` are interpolated along the same hue. */
+  --color-navy-deep: #071A2E;
+  --color-navy: #0C2340;
+  --color-navy-light: #152D4D;
+  --color-navy-lift: #1E3A61;
+  --color-line: #1B3556;
+  --color-line-bright: #294B75;
+
+  /* ---- Text on navy ---- */
+  --color-bone: #F4EFE0;
+  --color-bone-dim: #D5CDB8;
+  --color-mute: #B7AA85;
+  --color-faint: #7E7457;
+
+  /* ---- Brand accent: gold. The single accent, used sparingly. ---- */
+  --color-gold: #D4AF37;
+  --color-gold-deep: #C9A227;
+  --color-gold-glow: #E8CC72;
+
+  /* ---- Gain / loss ----
+     The kit's #3B6D11 / #A32D2D are for light surfaces: on navy they measure
+     2.5:1 and 2.2:1, well under the 4.5:1 needed for body text. These keep the
+     kit's hues and raise lightness until they pass (5.6:1 and 4.8:1). The
+     originals are kept as the `-deep` steps for fills under bright text. */
+  --color-gain: #79A836;
+  --color-gain-deep: #3B6D11;
+  --color-loss: #DE6A62;
+  --color-loss-deep: #A32D2D;
+
+  /* ---- Asset class hues (used only for chips + allocation) ----
+     Crypto was amber, which now collides with the gold accent — a chip must
+     never read as "this is interactive". These three sit clear of gold (46°),
+     of gain (88°) and of each other. */
+  --color-class-crypto: #35BFA4;
+  --color-class-stock: #8FB4E8;
+  --color-class-nft: #BE8CF2;
+  --color-class-other: #8A93A8;
+
+  /* The three off-chain classes. Kept warm and earthy so the ring splits at a
+     glance into "markets" (the cool teal/blue/purple above) and "the rest of
+     your life" — the distinction that actually matters when a house is the
+     largest slice. None of them goes near gold (46°), which still means only
+     "you can act on this". */
+  --color-class-property: #C98A5E;
+  --color-class-cash: #7FA88C;
+  --color-class-insurance: #A8899E;
+
+  /* ---- Fonts ----
+     The kit calls for a neutral system sans in two weights, so there is no
+     separate display face: Manrope carries headings at 700/800 with tight
+     tracking (the wordmark spec), which is what makes the wordmark and the page
+     titles read as one voice. Numbers stay monospaced for column alignment. */
+  --font-display: 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* ---- Radius (from the kit: 8 / 10 / 12 / pill) ---- */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 22px;
+  --radius-pill: 999px;
+
+  /* ---- Motion ---- */
+  --animate-fade-in: fade-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-rise: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-down: slide-down 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-bar-grow: bar-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-tile-in: tile-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-breathe: breathe 3.2s ease-in-out infinite;
+  --animate-sheen: sheen 2.4s ease-in-out infinite;
+  /* Value moving along a path — the DeFi flow diagram's connectors. Linear on
+     purpose: an eased loop reads as a pulse, and the point is continuous flow. */
+  --animate-dash-flow: dash-flow 1.4s linear infinite;
+  /* The mobile nav drawer. Faster than the page entrances: this one is a direct
+     response to a tap, so anything slower than ~0.25s feels like lag. */
+  --animate-slide-in-right: slide-in-right 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* A figure on screen changed on its own — a price tick, a finished sync. The
+     flash marks *where* it happened; the number itself still jumps straight to
+     the new reading (see lib/useCountUp.ts). Long enough to be noticed if you
+     were looking elsewhere, short enough not to become the page's focus. */
+  --animate-value-flash: value-flash 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* A composition change — "you now own more" — surfacing beside the headline
+     and then being absorbed into it. Long, because it says something the user
+     has to read; one-shot, because it describes a single event that happened
+     once. Timing is coupled to CompositionChip's own dismissal timer. */
+  --animate-absorb: absorb 2.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* The mark taking flight, once, for a milestone that will not come again. Two
+     unhurried beats — a third would read as a loading state, and a faster one as
+     a notification. Rotation and stretch are ruled out by the brand kit, so the
+     movement is lift only. */
+  --animate-soar: soar 2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* The wingtip, in phase with the lift. Opacity only, so the mark still draws
+     entirely in currentColor. */
+  --animate-wingbeat: wingbeat 2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Something new joining the portfolio: one hairline pass across the top of the
+     app, at the same 1px weight as every other rule here. An instrument
+     confirming a reading, which is the aesthetic — not a celebration effect.
+     Repeatable, unlike --animate-soar, because acquiring something is a good
+     moment every time and this one is cheap. Timing is coupled to
+     ArrivalFlourish's own dismissal timer. */
+  --animate-arrival-sweep: arrival-sweep 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Capital that is currently earning — a slow swell of light *added over* an
+     earning segment, never a dimming of it. Additive on purpose: the rings
+     already spend their opacity channel on hover-dimming, and a channel that
+     means two things at once means nothing. Deliberately slower than
+     --animate-breathe: at this pace it reads as something running steadily,
+     where anything quicker reads as a thing waiting to load. The element
+     carries the alpha, so there is no colour in the keyframe. */
+  --animate-at-work: at-work 4.6s ease-in-out infinite;
+  /* A claim just became available. Gold because a claim is an opportunity to
+     *act*, which is exactly what gold means here — unlike
+     --animate-value-flash, which marks a figure that moved and invites nothing.
+     Two unhurried beats, then gone: the card it fires on stays on screen
+     afterwards, so the pulse announces the opening and then gets out of the way
+     rather than becoming a permanent gold border. */
+  --animate-claim-ready: claim-ready 2.4s ease-in-out both;
+  /* The ground itself, not an element on it: one slow thermal moving under the
+     whole app. Nearly a minute per cycle on purpose — at this pace it is never
+     something you catch moving, only something you notice has changed if you
+     look up from a panel after a while, which is the difference between weather
+     and an animation. Anything under ~20s starts competing with the page for
+     attention, and the background must never do that. Scale and translate only;
+     the layer carries its own colour. */
+  --animate-thermal: thermal 52s ease-in-out infinite;
+
+  /* ---- Interaction timing ----
+     One duration for every direct-manipulation response (hover brighten, press
+     settle). Under ~150ms so it reads as the surface answering, not animating. */
+  --duration-control: 120ms;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Grid tiles (gallery artwork): settle into place from slightly inside their
+   own footprint, so a grid reads as arriving rather than popping. */
+@keyframes tile-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes sheen {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Offset equals one dash+gap cycle, so the loop has no visible seam. */
+@keyframes dash-flow {
+  to { stroke-dashoffset: -14; }
+}
+
+/* A one-shot hairline + surface flash behind a figure that just changed.
+ *
+ * The ring is `inset`, not a drop shadow — DESIGN.md rules those out on dark,
+ * and an outward glow here would also read as focus. Alphas come from the gold
+ * token via color-mix rather than baked rgba() literals, so this stays in sync
+ * when the accent moves.
+ *
+ * Gold is the accent for "interactive, active, or brand" and this is a data
+ * event, so it is deliberately transient and never carries direction: gain and
+ * loss stay green and red on the delta chips beside it. A 1.1s flash cannot be
+ * mistaken for a link; a persistent gold border could. */
+@keyframes value-flash {
+  0% {
+    background-color: color-mix(in srgb, var(--color-gold) 10%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 42%, transparent);
+  }
+  65% {
+    background-color: color-mix(in srgb, var(--color-gold) 4%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 14%, transparent);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+}
+
+/* The delta chip arriving above the headline and then sinking into it.
+ *
+ * The downward drift at the end is the "absorbed" part, and it is the reason
+ * this is one animation rather than an enter and a leave: the chip does not
+ * dismiss itself, it goes into the number. Scale stays inside 0.94–1 — anything
+ * springier reads as a notification demanding a click, and this is not
+ * actionable.
+ *
+ * No colour here. The chip's tone is a gain/loss token on the element, so the
+ * keyframe can be reused for either without touching the palette. */
+@keyframes absorb {
+  0% { opacity: 0; transform: translateY(-5px) scale(0.94); }
+  12% { opacity: 1; transform: translateY(0) scale(1); }
+  70% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(11px) scale(0.94); }
+}
+
+/* The mark's milestone moment: two lifts and settle.
+ *
+ * Deliberately not a rotation and not a scale — DESIGN.md's brand rules forbid
+ * stretching or rotating the mark, and those rules do not relax for a
+ * celebration. A vertical lift of a few pixels leaves the mark's proportions and
+ * colour untouched, which is the only kind of movement available to it.
+ *
+ * Small numbers on purpose. This fires in the navigation bar, beside the
+ * wordmark, while the user is reading something else; -4px is noticeable in
+ * peripheral vision and ignorable if you are not looking. */
+@keyframes soar {
+  0%, 100% { transform: translateY(0); }
+  22% { transform: translateY(-4px); }
+  44% { transform: translateY(0); }
+  66% { transform: translateY(-3px); }
+}
+
+/* The wingtip beating in phase with the lift above. Opacity only: the mark draws
+   in currentColor throughout, and a celebration is not a licence to introduce a
+   second colour into it. */
+@keyframes wingbeat {
+  0%, 100% { opacity: 1; }
+  22% { opacity: 0.5; }
+  44% { opacity: 1; }
+  66% { opacity: 0.6; }
+}
+
+/* Something new joining the portfolio: a hairline drawing itself across the top
+ * of the app and then fading, left to right.
+ *
+ * Scale on one axis rather than a moving element, so it is one composited
+ * property and the line is always anchored where it started. The fade begins
+ * before the draw finishes — the line never sits complete and static, which is
+ * what would make it read as a progress bar rather than a pass.
+ *
+ * No colour in the keyframe. The element carries bg-gold, so this is reusable and
+ * the palette stays in one place. */
+@keyframes arrival-sweep {
+  0% { opacity: 0; transform: scaleX(0); }
+  15% { opacity: 1; transform: scaleX(0.25); }
+  60% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+/* Never reaches zero: a swell, not a blink. Something that switches fully off
+ * and on again reads as a status light reporting a fault, which is the opposite
+ * of the message — this is capital working steadily. */
+@keyframes at-work {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+/* Two beats, with the dip between them well short of zero so the pair reads as
+ * one gesture rather than two separate flashes. Colour comes from the element,
+ * as with arrival-sweep. */
+@keyframes claim-ready {
+  0%, 100% { opacity: 0; }
+  18% { opacity: 1; }
+  40% { opacity: 0.4; }
+  62% { opacity: 1; }
+}
+
+/* A column of warm air seen from above: it widens, lifts and fades rather than
+ * travelling across, because a shape sliding past the edge of the screen is
+ * something the eye tracks. Opacity floor is well clear of zero so the layer
+ * never announces itself by appearing. */
+@keyframes thermal {
+  0%, 100% { opacity: 0.45; transform: translate3d(-3%, 0, 0) scale(1); }
+  50% { opacity: 0.9; transform: translate3d(3%, -2%, 0) scale(1.12); }
+}
+
+/* Infinite loops are the ones that actually cause trouble for motion
+   sensitivity; one-shot *entrances* are left alone deliberately, since removing
+   them would strip the app's sense of things arriving in order.
+ *
+ * `value-flash` is the exception among one-shots: it is an attention flash
+ * rather than an entrance, and it fires while the user is already reading. The
+ * hook that drives it also checks prefersReducedMotion() and simply never adds
+ * the class — this rule is the backstop for any direct use of the utility. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-dash-flow,
+  .animate-breathe,
+  .animate-sheen,
+  .animate-value-flash,
+  .animate-absorb,
+  .animate-soar,
+  .animate-wingbeat,
+  .animate-arrival-sweep,
+  /* Both are decorative feedback, never the only carrier of a fact: the earning
+     glow restates a legend the reader can already see, and the claim pulse
+     restates a card that is already on screen. So neutralising them loses
+     nothing. `at-work` leaves its element at the keyframe-free base alpha,
+     which is why that alpha is low but non-zero. */
+  .animate-at-work,
+  .animate-claim-ready {
+    animation: none !important;
+  }
+
+  /* The thermal stops but the layer stays: it is the ground, and removing it
+     would flatten every page rather than calm it. Held at the midpoint of the
+     keyframe so the still version is the composition at its best, not at its
+     dimmest. */
+  .shell-bg::after {
+    animation: none !important;
+    opacity: 0.7;
+  }
+}
+
+/* Base UI: establish a stacking context at the root so portalled
+   popups (Dialog, Select, Menu, Tooltip) layer above page content. */
+html {
+  isolation: isolate;
+  color-scheme: dark;
+  background-color: var(--color-navy-deep);
+}
+
+body {
+  position: relative;
+  background-color: var(--color-navy-deep);
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The kit's wordmark tracking (-0.02em) applied to every heading, so titles
+   and the wordmark share one voice. Sentence case is a copy rule, not a CSS
+   one — see DESIGN.md; do not add `text-transform` here.
+ *
+ * Must live in `@layer base`: unlayered rules outbid every Tailwind utility
+ * regardless of specificity, so an unlayered `font-weight` here would silently
+ * force `font-medium` headings (e.g. the eyebrow <h2>s) to 700. */
+@layer base {
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Tabular figures for every monetary/numeric readout */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* A panel that is genuinely clickable. One utility so the hand-rolled
+ * `rounded-xl border border-line bg-navy` panels and <Card interactive> share
+ * exactly one hover treatment.
+ *
+ * Opt-in on purpose: brightening a panel nobody can click is a false
+ * affordance, which is why it is not folded into the base panel classes.
+ *
+ * Depth still comes from the surface ramp plus the hairline — one step up on
+ * each, no shadow. The press step is 0.995 rather than the buttons' 0.97: a
+ * panel is large, and the same ratio on a 600px card is a visible lurch. */
+@utility panel-interactive {
+  transition-property: background-color, border-color, transform;
+  transition-duration: var(--duration-control);
+  transition-timing-function: var(--ease-out, cubic-bezier(0, 0, 0.2, 1));
+
+  &:hover {
+    background-color: var(--color-navy-light);
+    border-color: var(--color-line-bright);
+  }
+
+  &:active {
+    transform: scale(0.995);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color, border-color;
+
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+/* Staggered reveal helpers — pair with animate-rise */
+.stagger-1 { animation-delay: 60ms; }
+.stagger-2 { animation-delay: 120ms; }
+.stagger-3 { animation-delay: 180ms; }
+.stagger-4 { animation-delay: 240ms; }
+.stagger-5 { animation-delay: 300ms; }
+
+/* The cool light in the shell ground, registered so it can be *interpolated*.
+ * A plain custom property is a string swap — the background would cut between
+ * sections. Typed as <color>, it crossfades, which is the whole point: the
+ * ground should have changed under you without you having seen it change.
+ *
+ * Inherited from `.shell-bg`, read by both pseudo-elements. */
+@property --shell-tint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(41, 75, 117, 0.45);
+}
+
+/* App shell ground: a high, thin dawn glow above the page — the "view from
+   above". Gold at very low alpha only; anything stronger and the accent stops
+   being sparing.
+ *
+ * Two fixed layers rather than one background on the element. The old single
+ * background was painted onto the shell box, and its gradient positions
+ * resolved against that box's *full scrolled height* — so on a long page the
+ * glow sat several screens above the fold and everything below the first
+ * viewport was flat navy. Pinning to the viewport means the light stays
+ * overhead wherever you are in the document, which is also what "view from
+ * above" is supposed to mean.
+ *
+ * `isolation` is what makes z-index:-1 safe here: it puts the pseudo-elements
+ * above the shell's own background-color but behind every piece of page
+ * content, without any child needing a z-index of its own. */
+.shell-bg {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-navy-deep);
+  /* Slower than any control and slower than a route change, so the ground is
+     still settling after the new page has finished arriving. */
+  transition: --shell-tint 900ms ease;
+}
+
+/* Which part of the app you are in, carried in the light rather than in a
+ * label. Every value is a near-neighbour of line-bright at the same darkness —
+ * this is a few degrees of hue, not four colour schemes. Two hard rules:
+ *
+ *  - No gold. Gold means "you can act on this"; a whole page washed in it
+ *    would mean nothing can be acted on.
+ *  - Nothing near a class hue at readable saturation. class-crypto is teal and
+ *    class-nft is purple, and those carry meaning in charts and chips. The
+ *    DeFi value leans a few degrees toward teal but stays this dark and this
+ *    desaturated precisely so it cannot be mistaken for a class reading.
+ *
+ * Portfolio has no rule on purpose: it is the initial value, the key the rest
+ * are heard against. Routes outside every group — login, settings, legal — land
+ * on it too, which is right, since they are not a section of the portfolio. */
+.shell-bg[data-family='sources'] {
+  --shell-tint: rgba(34, 78, 124, 0.45);
+}
+
+.shell-bg[data-family='defi'] {
+  --shell-tint: rgba(30, 82, 106, 0.45);
+}
+
+.shell-bg[data-family='records'] {
+  --shell-tint: rgba(58, 72, 116, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-bg {
+    transition: none;
+  }
+}
+
+.shell-bg::before,
+.shell-bg::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* The still layer: the dawn glow, plus a ruling of vertical hairlines at the
+   same 1px weight as every border in the app — instrument glass, not a grid
+   pattern. Masked out before the lower third, so the ruling frames the top of
+   a page and then gets out of the way of long tables. */
+.shell-bg::before {
+  background:
+    radial-gradient(1200px 540px at 22% -12%, rgba(212, 175, 55, 0.08), transparent 62%),
+    radial-gradient(900px 460px at 88% -4%, var(--shell-tint), transparent 64%),
+    repeating-linear-gradient(
+      to right,
+      color-mix(in srgb, var(--shell-tint) 27%, transparent) 0 1px,
+      transparent 1px 104px
+    );
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.35) 52%, transparent 80%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.35) 52%, transparent 80%);
+}
+
+/* The moving layer: low, soft masses rising from the bottom corners, so the
+   page is lit from above and grounded from below. No gold — this one is in
+   motion, and a moving gold shape would read as something the user can act on.
+   Colours are navy ramp steps, which is why it deepens the room rather than
+   tinting it. */
+.shell-bg::after {
+  background:
+    radial-gradient(
+      760px 420px at 16% 98%,
+      color-mix(in srgb, var(--shell-tint) 88%, transparent),
+      transparent 66%
+    ),
+    radial-gradient(620px 380px at 84% 80%, rgba(30, 58, 97, 0.5), transparent 68%);
+  animation: var(--animate-thermal);
+  will-change: transform, opacity;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-navy-deep);
+}
+
+/* Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-bright) transparent;
+}

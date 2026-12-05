@@ -1,0 +1,42 @@
+# Secrets and env
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+*.pem
+*.key
+*.p12
+secrets/
+*mnemonic*
+
+# Logs and runtime
+*.log
+*.pid
+logs/
+coverage/
+*.tsbuildinfo
+
+# Backups and archives
+*.bak
+*.bak-*
+*.zip
+*.tgz
+
+# Build output and dependencies
+node_modules/
+**/.modelence/
+.expo/
+web-build/
+
+# Editor, tool and OS files
+.vscode/
+.idea/
+.cursor/
+.claude/
+.DS_Store
+
+# Build output and source maps
+dist/
+build/
+*.map
